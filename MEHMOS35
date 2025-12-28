@@ -1,0 +1,87 @@
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
+local Window = Library.CreateLib("MEHMOS AUTO WIN", "DarkTheme")
+
+-- Services
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+repeat task.wait() until workspace.CurrentCamera
+
+-- Target CFrame
+local targetCFrame = CFrame.new(1204.5061, 355.900482, -3147.68042, -0.995852709, 1.79887252e-08, 0.0909802541, 2.04500452e-08, 1, 2.61211373e-08, -0.0909802541, 2.78733552e-08, -0.995852709)
+
+-- Variables
+local autoWinEnabled = false
+local autoWinConnection = nil
+
+-- Functions
+local function startAutoWin()
+    if autoWinConnection then return end
+    
+    autoWinConnection = RunService.Heartbeat:Connect(function()
+        local character = LocalPlayer.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+        local camera = workspace.CurrentCamera
+        
+        if humanoid and rootPart and camera then
+            rootPart.CFrame = targetCFrame
+            local lookVector = camera.CFrame.LookVector
+            humanoid:Move(Vector3.new(lookVector.X, 0, lookVector.Z), true)
+        end
+    end)
+end
+
+local function stopAutoWin()
+    if autoWinConnection then
+        autoWinConnection:Disconnect()
+        autoWinConnection = nil
+    end
+end
+
+local function toggleAutoWin()
+    autoWinEnabled = not autoWinEnabled
+    
+    if autoWinEnabled then
+        startAutoWin()
+        Library:Notify("Auto Win Activated", "Success", 3)
+    else
+        stopAutoWin()
+        Library:Notify("Auto Win Deactivated", "Warning", 3)
+    end
+end
+
+-- Create Main Tab
+local MainTab = Window:NewTab("Main")
+local MainSection = MainTab:NewSection("Auto Win System")
+
+-- Toggle Button
+MainSection:NewToggle("Auto Win", "Toggle automatic win system", function(state)
+    autoWinEnabled = state
+    
+    if autoWinEnabled then
+        startAutoWin()
+        Library:Notify("Auto Win Activated", "Success", 3)
+    else
+        stopAutoWin()
+        Library:Notify("Auto Win Deactivated", "Warning", 3)
+    end
+end)
+
+-- Keybind
+MainSection:NewKeybind("Toggle Keybind", "Press E to toggle Auto Win", Enum.KeyCode.E, function()
+    toggleAutoWin()
+end)
+
+-- Info Section
+local InfoTab = Window:NewTab("Info")
+local InfoSection = InfoTab:NewSection("Information")
+
+InfoSection:NewLabel("Script by MEHMOS35")
+InfoSection:NewLabel("Press E to toggle Auto Win")
+InfoSection:NewLabel("Use the toggle button or keybind")
+
+-- Success notification
+Library:Notify("Mehmos Script Loaded", "Successfully loaded!", 3)
